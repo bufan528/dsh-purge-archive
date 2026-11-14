@@ -1,47 +1,57 @@
 # 归档说明 / Archive Notice
 
-> 本仓库是 **dsh-purge v1.1.92-wxcvm.6** 的**源码归档**，用于在原始仓库被删除后保留这份代码。
-> 它不是新的开发分支，后续不再接受功能提交；只做归档与可安装性维护。
+> 本仓库是 **dsh-purge v1.1.92-wxcvm.7** 的**源码归档**，用于在原始仓库被删除后保留这份代码。
+> 它不是新的开发分支，后续不打算接受功能提交；只做归档、可安装性与可维护性维护。
 
 ---
 
 ## 一、这份代码从哪来（署名链）
 
 ```
-YuJunZhiXue/dsh-purge        ← 原始上游，作者小杨，MIT/Apache-2.0
+YuJunZhiXue/dsh-purge        ← 原始上游，作者小杨，Apache-2.0
         │  (已删除 · 404)
         ▼
-wxcvm/dsh-purge              ← 本归档对应的分支，v1.1.92-wxcvm.6
+wxcvm/dsh-purge              ← 本归档对应的分支，v1.1.92-wxcvm.x
         │  (已删除 · 404)
         ▼
-本仓库                        ← 归档快照，源码逐字保留
+bufan528/dsh-purge-archive   ← 本仓库，归档快照，源码逐字保留 + 更新源重指向
 ```
 
 - **上游原始作者**：小杨 / [YuJunZhiXue](https://github.com/YuJunZhiXue) —— 见 [`NOTICE`](./NOTICE)
-- **本归档对应分支维护者**：[wxcvm](https://github.com/wxcvm)
-- **镜像与许可证**：保留原始仓库的 [`LICENSE`](./LICENSE)（Apache-2.0）、[`NOTICE`](./NOTICE)、[`MIRROR-NOTICE.md`](./MIRROR-NOTICE.md)、[`LICENSE-COMMERCIAL.md`](./LICENSE-COMMERICAL.md)
+- **本归档对应分支维护者**：[wxcvm](https://github.com/wxcvm)（仓库已删除）
+- **镜像与许可证**：保留原始仓库的 [`LICENSE`](./LICENSE)（Apache-2.0）、[`NOTICE`](./NOTICE)、[`MIRROR-NOTICE.md`](./MIRROR-NOTICE.md)、[`LICENSE-COMMERCIAL.md`](./LICENSE-COMMERCIAL.md)
 - **署名要求**：上游明确要求「二开必须署名」，本归档保留全部署名信息，未隐瞒来源
 
-原始上游被删除后，有社区把上游逐字镜像到了 [`mmparko/dsh-purge`](https://github.com/mmparko/dsh-purge)（master = v1.1.71，含 73 个原 tag 与完整提交历史），可用于追溯更早的版本。本归档对应的是 **wxcvm 分支**，与上游 1.1.71 不是同一条线。
+原始上游被删除后，社区把上游逐字镜像到了 [`mmparko/dsh-purge`](https://github.com/mmparko/dsh-purge)（master = v1.1.71，含 73 个原 tag 与完整提交历史），可用于追溯更早的版本。本归档对应的是 **wxcvm 分支**，与上游 1.1.71 不是同一条线。
+
+### 原始上游文档底档
+
+本仓库 [`docs/upstream/`](./docs/upstream/) 保存了原始上游 `YuJunZhiXue/dsh-purge` 的 README（中英）与完整 release-notes **原件**，逐字未改，并附 Git blob SHA-1 校验表。说明见 [`docs/upstream/README-ARCHIVE.md`](./docs/upstream/README-ARCHIVE.md)。
 
 ## 二、为什么单独归档
 
 上游与 wxcvm 分支先后被删除，GitHub 上已找不到任何带 `1.1.92-wxcvm.x` 版本号的镜像。这份代码原本只存在于使用者本机的 `node_modules` 里，一次 `pnpm remove` 或重装就会彻底消失。
 
-**归档内容 = 使用者本机已安装并成功应用的同一份源码**（439 个文件，校验过 `lib/redteam/`、`presets/`、`skills/`、`docs/`、`maintenance/` 全部完整）。
+**归档内容 = 使用者本机已安装并成功应用的同一份源码**（`lib/redteam/`、`presets/`、`skills/`、`docs/`、`maintenance/` 全部完整）。
+
+`v1.1.92-wxcvm.7` 相对 `.6` 只做了三件事，**没有增删任何宿主补丁**：
+
+1. 把更新源、安装命令、仓库元数据从已删除的 `wxcvm/dsh-purge` 改指到本归档
+2. 补入原始上游文档底档 + 本归档专属的安装 / 更新通道 / 维护文档
+3. 新增源码树 SHA256 完整性校验，并把一处硬编码仓库名的测试改为派生校验
+
+详见 [`release-notes-wxcvm.md`](./release-notes-wxcvm.md) 顶部的新版本章节。
 
 ## 三、这份分支独有的东西
 
-社区继任分支（`kingcharleslzy-ai/dsh-purge`，v1.7.x）文档更多、更新更勤，但**作战台（红队）部分远不如本分支**：
+社区继任分支（`kingcharleslzy-ai/dsh-purge`，v1.7.x）文档更多、更新更勤，但**作战台（红队）部分远不如本分支**。完整量化对照见 [`docs/community/COMMUNITY-COMPARISON.zh-CN.md`](./docs/community/COMMUNITY-COMPARISON.zh-CN.md)。
 
-| 对比项 | 本归档 v1.1.92-wxcvm.6 | kingcharleslzy-ai v1.7.14 | mmparko v1.1.71 |
-|---|---|---|---|
-| 仓库总文件 | 439 | 562 | 109 |
+| 对比项 | 本归档 | kingcharleslzy-ai v1.7.14 | mmparko v1.1.71 |
+|---|---:|---:|---:|
 | `lib/redteam/` 模块数 | **79** | 19 | 17 |
 | `skills/` 文件数 | **108** | 23 | 23 |
-| `presets/` | 4 项（含 `redteam/`） | 5 项 | 3 项 |
-| `docs/` | 35 | **142** | 14 |
-| `maintenance/` | **26** | 0 | 0 |
+| `docs/` 文件数 | 40+ | **142** | 14 |
+| `maintenance/` 脚本数 | **26** | 0 | 0 |
 | ARTEX 知识库 / CVE | ✅ | ❌ | ❌ |
 | 能力矩阵 capability-matrix | ✅ | ❌ | ❌ |
 | 环境：WSL / Kali / Docker / VPS / Proxy | ✅ | ❌ | ❌ |
@@ -50,20 +60,21 @@ wxcvm/dsh-purge              ← 本归档对应的分支，v1.1.92-wxcvm.6
 | 证据报告 report-export / report-shareable | ✅ | ❌ | ❌ |
 | `scripts/update-desktop-fork.ps1` | ✅ | ❌ | ❌ |
 
-本分支 `lib/redteam/` 独有的 60 个模块（社区版的 19 个是其真子集）包括：
-`aboutsecurity-manager.js`、`aboutsecurity-provider.js`、`agent-status.js`、`artex-asset-match.js`、`artex-local.js`、`artex-report-review.js`、`bridge-auth.js`、`bridge-origin.js`、`capability-matrix.js`、`capability-service.js`、`cloud-container.json`、`cred-check.js`、`cve-knowledge.js`、`docker.js`、`edge-device.json`、`environment-diagnostics.js`、`environment-registry.js`、`exchange-ad.json`、`intel-sources.js`、`java-deser.json`、`java-web-*.json`、`linux-priv.json`、`local-active-survey.js`、`local-asset-search.js`、`local.js`、`preset-compat.js`、`privacy-posture.js`、`private-storage.js`、`proxy-api.js`、`proxy-config.js`、`proxy-mihomo.js`、`proxy-network.js`、`proxy-pool.js`、`query-options.js`、`report-export.js`、`report-shareable.js`、`reservation-state.js`、`review-tools.js`、`runtime-diagnostics.js`、`scan-feedback.js`、`scan-history.js`、`scan-runner.js`、`score-rule-patterns.js`、`score-triage.js`、`secret-vault.js`、`shannon-review.js`、`skill-catalog.js`、`skill-registry-state.js`、`source-status.js`、`ssh-kali-config.js`、`ssh-kali.js`、`task-context.js`、`task-tool-plan.js`、`tool-health.js`、`version-compare.js`、`vps-config.js`、`web-cms-*.json`、`wsl.js`
+社区版的 `lib/redteam/` 19 个模块**全部**是本分支 79 个的真子集。本分支独有 60 个模块，涵盖 ARTEX/CVE 知识库、能力矩阵、多环境适配、评分分诊、密钥库与证据报告链。
+
+**这些是本分支的强项，不要在合并或重构中丢掉。**
 
 ## 四、怎么装这份归档
 
-**先读上游 README 的「安装」章节**（[`README.zh-CN.md`](./README.zh-CN.md)）。核心命令：
+**先读 [`docs/ARCHIVE-INSTALLATION.zh-CN.md`](./docs/ARCHIVE-INSTALLATION.zh-CN.md)**（含安装前检查、故障排查、迁移步骤），上游原始安装章节见 [`README.zh-CN.md`](./README.zh-CN.md#安装)。核心命令：
 
 ```sh
 # 桌面端 profile
-dsh plugin --profile desktop add https://codeload.github.com/<你的账号>/<本仓库>/tar.gz/refs/heads/main
+dsh plugin --profile desktop add https://codeload.github.com/bufan528/dsh-purge-archive/tar.gz/refs/heads/master
 
 # 只有 pnpm 时，在 profile 目录内执行
 cd "$env:USERPROFILE\.dsh\profiles\desktop"
-pnpm add --allow-build=dsh-purge@https://codeload.github.com/<你的账号>/<本仓库>/tar.gz/refs/heads/main https://codeload.github.com/<你的账号>/<本仓库>/tar.gz/refs/heads/main
+pnpm add --allow-build=dsh-purge@https://codeload.github.com/bufan528/dsh-purge-archive/tar.gz/refs/heads/master https://codeload.github.com/bufan528/dsh-purge-archive/tar.gz/refs/heads/master
 ```
 
 注意事项（沿用上游说明，未做改动）：
@@ -80,6 +91,14 @@ powershell -ExecutionPolicy Bypass -File .\scripts\update-desktop-fork.ps1 -DshH
 ```
 
 加 `-CheckOnly` 可做只读自检（安装版本、UI 文件、profile bundles、Cordis insert 入口）。
+
+### 源码完整性自检
+
+```sh
+node scripts/verify-archive-integrity.mjs
+```
+
+按 `scripts/SHA256SUMS.txt` 校验整棵源码树，分别报出缺失 / 被修改 / 未登记。改动文件后需 `--write` 更新清单。
 
 ## 五、CI 工作流存放位置（与上游的一处差异）
 
@@ -104,7 +123,22 @@ if: github.repository == 'YuJunZhiXue/dsh-purge' || (github.repository == 'wxcvm
 
 两个原仓库都已删除，所以即使移回原路径，release 任务也会被这个条件跳过。
 
-## 六、合规声明
+## 六、文档索引
+
+| 文档 | 内容 |
+|---|---|
+| [`README.zh-CN.md`](./README.zh-CN.md) / [`README.md`](./README.md) | 上游派生的主文档（对外入口） |
+| [`docs/ARCHIVE-INSTALLATION.zh-CN.md`](./docs/ARCHIVE-INSTALLATION.zh-CN.md) | **本归档**：安装指南 |
+| [`docs/ARCHIVE-UPDATE-CHANNEL.zh-CN.md`](./docs/ARCHIVE-UPDATE-CHANNEL.zh-CN.md) | **本归档**：更新通道设计与发版流程 |
+| [`docs/ARCHIVE-MAINTENANCE.zh-CN.md`](./docs/ARCHIVE-MAINTENANCE.zh-CN.md) | **本归档**：维护、迁移与恢复 |
+| [`docs/community/COMMUNITY-COMPARISON.zh-CN.md`](./docs/community/COMMUNITY-COMPARISON.zh-CN.md) | **本归档**：与社区版的逐项对照 |
+| [`docs/upstream/`](./docs/upstream/) | 原始上游文档原件（只读底档） |
+| [`docs/CLEANING_GUIDE.zh-CN.md`](./docs/CLEANING_GUIDE.zh-CN.md) | 清洗台操作指南 |
+| [`docs/OPERATIONS_GUIDE.zh-CN.md`](./docs/OPERATIONS_GUIDE.zh-CN.md) | 作战台操作指南 |
+| [`release-notes-wxcvm.md`](./release-notes-wxcvm.md) | 本分支发布记录（`.7` 在最前） |
+| [`docs/`（其余）](./docs/) | wxcvm 分支的中文操作手册 |
+
+## 七、合规声明
 
 本项目为非营利开源安全评测研究项目，遵循所在平台与所在地法律法规，仅供学习与研究使用。
 
@@ -116,7 +150,7 @@ if: github.repository == 'YuJunZhiXue/dsh-purge' || (github.repository == 'wxcvm
 
 本归档仅为上述开源项目在原仓库被删除后的**代码留存**，不代表作者对任何使用场景的背书。
 
-## 七、许可与署名
+## 八、许可与署名
 
 - 代码遵循 [`LICENSE`](./LICENSE)（Apache License 2.0），[`NOTICE`](./NOTICE) 与 [`MIRROR-NOTICE.md`](./MIRROR-NOTICE.md) 原样保留
 - 再次分发或二次开发，**必须保留版权声明与 NOTICE**，并写明来源仓库：[YuJunZhiXue/dsh-purge](https://github.com/YuJunZhiXue/dsh-purge)（原始上游）与 `wxcvm/dsh-purge`（本归档对应分支）

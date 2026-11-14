@@ -17,7 +17,7 @@ if (-not $Version) {
   $Version = (Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json).version
 }
 $version = $Version
-$source = "https://codeload.github.com/wxcvm/dsh-purge/tar.gz/refs/tags/v$version"
+$source = "https://codeload.github.com/bufan528/dsh-purge-archive/tar.gz/refs/tags/v$version"
 
 if (-not $DshHome) {
   $candidates = @()

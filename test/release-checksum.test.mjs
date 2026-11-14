@@ -1,7 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-const workflow = readFileSync(new URL('../.github/workflows/release.yml', import.meta.url), 'utf8')
+import { readFileSync, existsSync } from 'node:fs'
+
+/* 工作流文件在本归档里存放在 .github/workflows-archive/：
+   - 归档使用的 GitHub 令牌没有 workflow scope，GitHub 会拒绝任何创建或修改
+     .github/workflows/ 的推送；
+   - 归档仓库也不应该在每次 push 时自动跑上游的宿主兼容性矩阵。
+   文件内容一字未改。恢复为活动工作流见 ARCHIVE-NOTICE.md 第五节。
+   下面优先读规范路径，读不到再回退到归档路径，两种布局都校验同一份内容。 */
+const candidates = ['../.github/workflows/release.yml', '../.github/workflows-archive/release.yml']
+const workflowPath = candidates.find((p) => existsSync(new URL(p, import.meta.url)))
+assert.ok(workflowPath, 'release workflow not found in either location')
+const workflow = readFileSync(new URL(workflowPath, import.meta.url), 'utf8')
 const updater = readFileSync(new URL('../scripts/update-desktop-fork.ps1', import.meta.url), 'utf8')
 
 test('published zip has a checksum generated from exactly the uploaded file', () => {
@@ -26,4 +36,3 @@ test('fork release archive and installed profile require the same ARTEX knowledg
     assert.ok(updater.includes(file.replaceAll('/', '\\')), 'desktop upgrade verification must include ' + file)
   }
 })
-

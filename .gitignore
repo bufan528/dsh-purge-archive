@@ -40,3 +40,6 @@ default-prompt-inject.md
 # 插件运行时自修产生的备份
 *.bak-*
 
+
+# 运行时状态：插件在 DSH_HOME 未设置时可能落下的标记目录（不是源码）
+/dsh-purge/

@@ -43,3 +43,7 @@ default-prompt-inject.md
 
 # 运行时状态：插件在 DSH_HOME 未设置时可能落下的标记目录（不是源码）
 /dsh-purge/
+
+# 本地发版产物：Release 用的 ZIP 与它的校验和（仓库根目录那份与 scripts/ 下的源码树清单不是一回事）
+*.zip
+/SHA256SUMS.txt

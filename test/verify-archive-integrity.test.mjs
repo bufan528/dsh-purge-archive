@@ -95,3 +95,20 @@ test('the committed SHA256SUMS.txt matches the archived source tree', () => {
   assert.deepEqual(report.extra, [], 'files added without updating scripts/SHA256SUMS.txt')
   assert.ok(report.checked > 400, 'the manifest should cover the whole source tree')
 })
+
+test('local build artifacts are not counted as source', () => {
+  /* 清单证明的是「提交进 GitHub 的那一份」，基准是被 git 跟踪的文件。
+     发版 ZIP 之类的本地产物虽然躺在工作区里，也不该进清单、更不该被
+     报成「缺失」。 */
+  const stray = join(repoRoot, 'dsh-purge-local-artifact.tmp')
+  writeFileSync(stray, 'not source\n')
+  try {
+    const manifest = readFileSync(new URL('scripts/SHA256SUMS.txt', repo), 'utf8')
+    const report = verifyManifest(repoRoot, manifest)
+    assert.deepEqual(report.missing, [], 'a local artifact must not be reported as missing')
+    assert.deepEqual(report.extra, [], 'a local artifact must not be reported as untracked source')
+    assert.deepEqual(report.modified, [], 'a local artifact must not affect the manifest')
+  } finally {
+    rmSync(stray, { force: true })
+  }
+})

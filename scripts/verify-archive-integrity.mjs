@@ -17,6 +17,7 @@
  * 只读校验，不写任何文件——除了 --write 显式要求时重写清单。
  */
 import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -35,8 +36,52 @@ function isExcluded(relPath) {
   return EXCLUDED_FILES.has(relPath);
 }
 
-/** 递归列出源码树里的全部文件（相对路径，POSIX 分隔符，已排序）。 */
+/**
+ * 列出「已经提交进版本库」的文件。
+ *
+ * 优先用 git ls-files：清单要证明的是「提交进 GitHub 的那一份」，
+ * 所以基准必须是**被跟踪的文件**，不是磁盘上的一切。本地发版产物
+ * （Release ZIP、它的 SHA256SUMS.txt）虽然被 .gitignore 排除，但仍然躺在
+ * 工作区里；按磁盘列表会把它们算进清单，删掉后又变成「缺失」。
+ * git ls-files 天然只看被跟踪的文件，没有这个问题。
+ *
+ * 不在 git 仓库里时（例如从 Release ZIP 解压出来的副本）退回目录遍历。
+ */
 export function listTree(root = ROOT, subdir = "") {
+  const tracked = listTracked(root);
+  if (tracked) {
+    return tracked
+      .filter((rel) => (subdir ? rel.startsWith(subdir) : true))
+      .filter((rel) => !isExcluded(rel))
+      .sort();
+  }
+  return listByWalk(root, subdir);
+}
+
+function listTracked(root) {
+  try {
+    const top = execFileSync("git", ["rev-parse", "--show-toplevel"], {
+      cwd: root,
+      encoding: "utf8",
+      windowsHide: true,
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+    if (!top || resolve(top) !== resolve(root)) return null;
+    const out = execFileSync("git", ["ls-files", "-z"], {
+      cwd: root,
+      encoding: "utf8",
+      windowsHide: true,
+      maxBuffer: 64 * 1024 * 1024,
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+    return out.split("\0").filter(Boolean).map((p) => p.replace(/\\/g, "/"));
+  } catch {
+    return null;
+  }
+}
+
+/** 目录遍历（不在 git 仓库里时使用）。 */
+function listByWalk(root, subdir) {
   const base = subdir ? join(root, subdir) : root;
   const out = [];
   const walk = (dir) => {

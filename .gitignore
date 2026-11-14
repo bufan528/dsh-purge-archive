@@ -47,3 +47,6 @@ default-prompt-inject.md
 # 本地发版产物：Release 用的 ZIP 与它的校验和（仓库根目录那份与 scripts/ 下的源码树清单不是一回事）
 *.zip
 /SHA256SUMS.txt
+
+# 发版时临时抽取的本次版本正文（由 scripts 流程生成，不入库）
+.release-notes-*.md

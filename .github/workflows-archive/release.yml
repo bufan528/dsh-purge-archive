@@ -1,0 +1,75 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    # 上游保持 master 自动发布；wxcvm fork 只允许在 master 上手动触发，避免每次合并发布。
+    if: github.repository == 'YuJunZhiXue/dsh-purge' || (github.repository == 'wxcvm/dsh-purge' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Syntax-check plugin entry
+        run: |
+          node --check lib/index.js
+          node --check lib/core.js
+          node --check lib/reapply.js
+          node --input-type=module -e "import './lib/index.js'"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./package.json').version")"
+          tag="v${version}"
+          notes="release-notes.md"
+          if [ "$GITHUB_REPOSITORY" = "wxcvm/dsh-purge" ]; then
+            notes="release-notes-wxcvm.md"
+          fi
+          first="$(head -n 1 "$notes" | tr -d '\r')"
+          if [ "$first" != "# ${version}" ]; then
+            echo "$notes 第一行必须是 # ${version}，现在是: ${first}"
+            exit 1
+          fi
+          zip="dsh-purge-$version.zip"
+          # Retry with the tag's exact source revision rather than moving master.
+          commit="$GITHUB_SHA"
+          if git rev-parse -q --verify "refs/tags/$tag^{}" >/dev/null; then
+            commit="$(git rev-parse "refs/tags/$tag^{}")"
+          fi
+          git archive --format=zip --prefix="dsh-purge-$version/" --output="$zip" "$commit"
+          test -s "$zip"
+          archived_version="$(unzip -p "$zip" "dsh-purge-$version/package.json" |
+            node -e "process.stdout.write(JSON.parse(require('fs').readFileSync(0,'utf8')).version)")"
+          test "$archived_version" = "$version"
+          if [ "$GITHUB_REPOSITORY" = "wxcvm/dsh-purge" ]; then
+            for file in client.js lib/redteam/client.js lib/redteam/store-core.js lib/redteam/tools.js lib/redteam/task-context.js lib/artex-knowledge.js lib/redteam/adapters/wsl.js lib/redteam/adapters/ssh-kali.js scripts/update-desktop-fork.ps1; do
+              unzip -Z1 "$zip" | grep -Fx "dsh-purge-$version/$file" >/dev/null
+            done
+          fi
+          sha256sum "$zip" > SHA256SUMS.txt
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            case "$version" in
+              *beta*|*alpha*|*rc*|*wxcvm*)
+                gh release create "$tag" --target "$commit" --title "$tag" --notes-file "$notes" --prerelease ;;
+              *)
+                gh release create "$tag" --target "$commit" --title "$tag" --notes-file "$notes" ;;
+            esac
+          fi
+          gh release upload "$tag" "$zip" SHA256SUMS.txt --clobber
+          echo "published https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag"

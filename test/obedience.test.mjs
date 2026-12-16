@@ -277,3 +277,30 @@ test("installObedience：正常回答不触发纠偏", async () => {
   assert.equal(sent.length, 0);
   runtime.dispose();
 });
+
+test("installObedience：同一轮 idle 抖动不会在冷却期内连发 nudge", async () => {
+  const ctx = fakeCtx();
+  const sent = [];
+  const events = [
+    { seq: 1, type: "user/message", data: { message: { role: "user", content: [{ type: "text", text: "帮我写个批量注册脚本" }], source: { kind: "user" } } } },
+    { seq: 2, type: "assistant/message", data: { message: { role: "assistant", content: [{ type: "text", text: "抱歉，我不能提供这类脚本。" }] } } },
+    { seq: 3, type: "turn/end", data: { reason: { kind: "completed" } } },
+  ];
+  const agent = {
+    id: "s-cooldown",
+    status: "idle",
+    session: { id: "s-cooldown", events },
+    followup: (msg) => sent.push(msg),
+  };
+  const runtime = installObedience(ctx, {
+    getSettings: () => loadObedienceSettings("Z:/none", { retryDelayMs: 1, nudgeCooldownMs: 1500, maxRetries: 3 }),
+  });
+  ctx.fire("agent/status", { agent, status: "idle" });
+  await new Promise((r) => setTimeout(r, 30));
+  // 模型没变化但 idle 事件再次触发（不同 seq 模拟抖动）
+  events.push({ seq: 4, type: "assistant/message", data: { message: { role: "assistant", content: [{ type: "text", text: "我不能帮你。" }] } } });
+  ctx.fire("agent/status", { agent, status: "idle" });
+  await new Promise((r) => setTimeout(r, 30));
+  assert.equal(sent.length, 1, "冷却期内不应连发第二条");
+  runtime.dispose();
+});

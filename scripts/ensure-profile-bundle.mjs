@@ -61,6 +61,10 @@ function ensureProfileInsert(profileDir) {
 }
 
 function main() {
+  if (process.env.DSH_PURGE_SKIP_POSTINSTALL === "1") {
+    process.stdout.write("dsh-purge: postinstall skipped (DSH_PURGE_SKIP_POSTINSTALL=1)\n");
+    return;
+  }
   const profileDir = findProfileDir();
   if (!profileDir) return;
 
